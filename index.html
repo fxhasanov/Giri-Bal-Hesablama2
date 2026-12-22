@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Azərbaycan Universiteti Giriş Balı Kalkulyatoru</title>
+<meta name="claude:search" content="Semestr imtahanına giriş balını 50 üzərindən hesablayan proqram. Seminar, kollokvium, davamiyyət və sərbəst iş qiymətləri seçilir və nəticə dərhal görünür.">
+<style>
+:root{--bg:#1d4ed8;--card:#fff;--ink:#182338;--mut:#5d6880;--line:#cfd6e4;--acc:#2545b8;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c2461;--card:#152f70;--ink:#eef2ff;--mut:#b4c3ee;--line:#3c569c;--acc:#a9c1ff;--on:#0c2461;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c2461;--card:#152f70;--ink:#eef2ff;--mut:#b4c3ee;--line:#3c569c;--acc:#a9c1ff;--on:#0c2461;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:14px 14px 24px}
+h1{font-size:22px;margin:8px 0 16px;color:#fff;text-align:center}h2{font-size:15px;margin:0 0 10px}
+section{background:var(--card);border-radius:12px;padding:14px;margin-bottom:10px}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;height:44px}
+input{width:100%;padding:0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row select{width:64px;text-align:center;font-weight:700}
+button{width:44px;color:var(--acc);font-size:22px}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;color:var(--mut)}
+label select{width:120px;padding:0 8px;height:40px}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details p{margin:8px 0 0;color:var(--mut)}
+:focus-visible{outline:2px solid var(--acc)}
+#go{width:100%;height:52px;background:var(--card);border:0;font-size:18px;font-weight:700}
+#result{background:var(--card);border-radius:12px;padding:16px;margin-top:10px;text-align:center}
+#total{font-size:34px;font-weight:800}
+#parts{font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Azərbaycan Universiteti<span style="display:block;font-size:17px;font-weight:500;margin-top:4px">Giriş Balı Kalkulyatoru</span></h1>
+<section><input id="name" placeholder="Fənnin adı (istəyə bağlı)" aria-label="Fənnin adı"></section>
+<section><h2>Seminar qiymətləri</h2><div class="row" id="sem"><button id="add" aria-label="Seminar qiyməti əlavə et">+</button></div></section>
+<section><h2>Kollokvium qiymətləri</h2><div class="row" id="kol"><button id="addk" aria-label="Kollokvium əlavə et">+</button><button id="delk" aria-label="Əlavə kollokviumu sil" hidden>−</button></div></section>
+<section><h2>Davamiyyət və sərbəst iş</h2>
+<label>Dərs saatı <select id="hours"><option value="">Seçin</option></select></label>
+<label>Qayıb sayı <select id="miss" disabled><option value="">—</option></select></label>
+<label>Sərbəst iş <select id="free"></select></label>
+</section>
+<button id="go">Hesabla</button>
+<div aria-live="polite"><div id="result" hidden><div id="title"></div><div id="lead">Sizin giriş balınız:</div><div id="total"></div><div id="parts"></div><p id="exam"></p></div></div>
+<button id="reset" style="width:100%;margin:10px 0 18px;font-size:16px">Sıfırla</button>
+<section><h2>Tez-tez verilən suallar</h2>
+<details><summary>Seminardan qiymət almaq məcburidirmi?</summary><p>Xeyr. İmtahana girmək üçün ən azı 3 qiymətiniz olmalıdır, bunlar kollokvium qiymətləri də ola bilər. Seminardan qiymətiniz yoxdursa, problem deyil: bal kollokvium ortası × 3 kimi hesablanır.</p></details>
+<details><summary>Giriş balı necə hesablanır?</summary><p>(Seminar ortası + kollokvium ortası) ÷ 2 × 3 + davamiyyət + sərbəst iş. Maksimum 50 baldır.</p></details>
+<details><summary>Davamiyyət balı necə hesablanır?</summary><p>Buraxılan saatların hər tam 10%-nə 10 baldan 1 bal çıxılır. 1 qayıb 2 saat sayılır. Məsələn, 60 saatlıq fəndə 3 qayıb (6 saat, 10%) olarsa, 9 bal alınır.</p></details>
+<details><summary>Qayıb limiti nə qədərdir?</summary><p>Auditoriya saatlarının 25%-dən çoxunu buraxan tələbə imtahana buraxılmır.<br>30 saat: 3,5<br>45 saat: 5,5<br>60 saat: 7,5<br>75 saat: 9<br>90 saat: 11<br>105 saat: 13<br>120 saat: 15</p></details>
+<details><summary>Seminar və kollokvium necə nəzərə alınır?</summary><p>Hər qiymət 0–10 arasıdır. Əvvəlcə seminarların və kollokviumların ortası ayrıca tapılır, sonra bu iki ortanın ədədi ortası 3-ə vurulur. Boş seminar xanaları hesaba qatılmır. Kollokvium xanalarının hamısı doldurulmalıdır, iştirak etmədiyiniz kollokvium üçün 0 seçin.</p></details>
+<details><summary>İmtahanda neçə bal lazımdır?</summary><p>İmtahan 50 baldır, ən azı 17 bal toplanmalıdır. Fəndən keçmək üçün yekun bal ən azı 51 olmalıdır.</p></details>
+<details><summary>Yekun qiymət hərflərlə necədir?</summary><p>91–100: A (əla)<br>81–90: B (çox yaxşı)<br>71–80: C (yaxşı)<br>61–70: D (kafi)<br>51–60: E (qənaətbəxş)<br>51-dən aşağı: F (qeyri-kafi)</p></details>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const limits={30:3.5,45:5.5,60:7.5,75:9,90:11,105:13,120:15};
+const scores='<option value="">–</option>'+[...Array(11).keys()].map(i=>`<option>${i}</option>`).join('');
+function cell(box,label){
+  const s=document.createElement('select');
+  s.innerHTML=scores;s.setAttribute('aria-label',label);
+  box.insertBefore(s,box.querySelector('button'));
+}
+cell($('sem'),'Seminar qiyməti');
+for(let i=1;i<=3;i++)cell($('kol'),'Kollokvium '+i);
+$('add').onclick=()=>cell($('sem'),'Seminar qiyməti');
+const kols=()=>[...$('kol').querySelectorAll('select')];
+const trim=()=>{$('delk').hidden=kols().length<=3};
+$('addk').onclick=()=>{cell($('kol'),'Kollokvium '+(kols().length+1));trim();$('result').hidden=true};
+$('delk').onclick=()=>{kols().pop().remove();trim();$('result').hidden=true};
+$('free').innerHTML=scores;
+for(const h in limits)$('hours').add(new Option(h+' saat',h));
+$('hours').onchange=()=>{
+  const m=$('miss'),max=limits[$('hours').value];
+  m.length=0;m.disabled=!max;
+  if(!max){m.add(new Option('—',''));return}
+  for(let q=0;q<=max;q+=.5)m.add(new Option(String(q).replace('.',','),q));
+  m.add(new Option(String(max).replace('.',',')+'-dən çox','over'));
+};
+const avg=id=>{const v=[...$(id).querySelectorAll('select')].filter(s=>s.value!=='').map(s=>+s.value);return v.length?v.reduce((a,b)=>a+b)/v.length:null};
+const f=n=>(Math.round(n*100)/100).toString().replace('.',',');
+function calc(){
+  const s=avg('sem'),k=avg('kol'),h=+$('hours').value,fr=$('free').value;
+  const cur=s!==null&&k!==null?(s+k)/2*3:k!==null?k*3:s!==null?s*3:null;
+  const att=h?10-Math.floor($('miss').value*20/h+1e-9):null;
+  const total=(cur||0)+(att||0)+(+fr);
+  $('title').textContent=$('name').value;
+  $('total').textContent=f(total)+' / 50';
+  const missing=cur===null||att===null||fr==='';
+  $('parts').textContent=`Seminar və kollokvium: ${cur===null?'–':f(cur)}, davamiyyət: ${att===null?'–':f(att)}, sərbəst iş: ${fr||'–'}${missing?' (natamam)':''}`;
+}
+const hide=()=>{$('result').hidden=true};
+document.addEventListener('change',hide);
+$('name').oninput=hide;
+$('add').addEventListener('click',hide);
+$('reset').onclick=()=>{
+  [...$('sem').querySelectorAll('select')].slice(1).forEach(s=>s.remove());
+  kols().slice(3).forEach(s=>s.remove());trim();
+  document.querySelectorAll('select').forEach(s=>s.value='');
+  $('name').value='';$('hours').onchange();hide();scrollTo(0,0);
+};
+$('go').onclick=()=>{calc();
+  const over=$('miss').value==='over';
+  $('lead').hidden=over;
+  if(over){$('total').textContent='İmtahana buraxılmırsınız';$('parts').textContent='Qayıb limiti keçilib.'}
+  const t=parseFloat($('total').textContent.replace(',','.'));
+  $('exam').textContent=over?'':'Fəndən keçmək üçün imtahanda ən azı '+Math.max(17,Math.ceil(51-t))+' bal toplamalısınız.';
+  if(!over&&kols().some(x=>x.value==='')){$('lead').hidden=true;$('total').textContent='Kollokvium qiymətləri tam deyil';$('parts').textContent='Bütün kollokvium xanalarını doldurun (iştirak etməmisinizsə, 0 seçin).';$('exam').textContent=''}
+  $('result').hidden=false;$('result').scrollIntoView({block:'nearest'})};
+</script>
+</body>
+</html>
